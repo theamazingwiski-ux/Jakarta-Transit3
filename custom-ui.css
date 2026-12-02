@@ -1,0 +1,131 @@
+/* Jakarta Transit: tampilan kaca gelap di atas peta */
+:root {
+    --bg: rgba(14, 19, 29, .76);
+    --bg-solid: #0f1520;
+    --ink: #e9eff7;
+    --muted: #8c9cb1;
+    --edge: rgba(255, 255, 255, .09);
+    --shadow: 0 10px 30px rgba(0, 0, 0, .38);
+    --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; font-family: var(--font); color: var(--ink); }
+body { overflow: hidden; background: #0b1018; }
+#map { position: relative; }
+.glass {
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+}
+
+/* Merek */
+#app-header {
+    position: absolute; z-index: 1200; top: 16px; left: 16px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 18px 8px 8px;
+    border-radius: 18px;
+    background: var(--bg); border: 1px solid var(--edge); box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+    pointer-events: none;
+}
+.brand-mark { width: 40px; height: 40px; flex: 0 0 40px; }
+.brand-copy h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; color: var(--ink); }
+.brand-copy p { margin: 1px 0 0; font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* Panel jaringan */
+#network {
+    position: absolute; z-index: 1100; top: 16px; right: 16px; width: 270px;
+    box-sizing: border-box; padding: 14px 8px 8px;
+    border-radius: 20px;
+    background: var(--bg); border: 1px solid var(--edge); box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+}
+#network h2 { margin: 0 0 8px 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.net-row {
+    --c: #fff;
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 10px; margin: 0; border: 0; border-radius: 13px;
+    background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+    transition: background .15s ease;
+}
+.net-row:hover { background: rgba(255, 255, 255, .06); }
+.net-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.net-swatch { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--c) 18%, transparent); transition: opacity .15s ease; }
+.net-swatch i { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3.5px solid var(--c); box-sizing: border-box; }
+.net-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; transition: opacity .15s ease; }
+.net-text b { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.net-text small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.net-switch { position: relative; width: 36px; height: 21px; flex: 0 0 36px; border-radius: 999px; background: rgba(255, 255, 255, .16); transition: background .18s ease; }
+.net-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
+.net-row[aria-pressed="true"] .net-switch { background: var(--c); }
+.net-row[aria-pressed="true"] .net-switch::after { transform: translateX(15px); }
+.net-row[aria-pressed="false"] .net-swatch, .net-row[aria-pressed="false"] .net-text { opacity: .45; }
+
+/* Layer switcher bawaan disembunyikan, diganti panel di atas */
+#top-right-container { display: none !important; }
+
+/* Posisi kontrol OpenLayers */
+#top-left-container { position: absolute !important; top: 80px !important; left: 16px !important; right: auto !important; z-index: 1100; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+#bottom-left-container { position: absolute !important; left: 16px !important; bottom: 18px !important; z-index: 1100; }
+#bottom-right-container { position: absolute !important; right: 16px !important; bottom: 18px !important; z-index: 1100; }
+.ol-control { background: transparent !important; padding: 0 !important; box-shadow: none !important; }
+.ol-control button {
+    width: 38px; height: 38px; margin: 0;
+    border: 1px solid var(--edge) !important; border-radius: 12px !important;
+    color: var(--ink) !important; background: var(--bg) !important;
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    box-shadow: var(--shadow); font-size: 16px; font-weight: 600;
+    transition: background .15s ease;
+}
+.ol-control button:hover, .ol-control button:focus-visible { background: rgba(38, 50, 70, .92) !important; }
+.ol-zoom { display: flex; flex-direction: column; gap: 8px; margin: 0 !important; }
+.measure-control { margin: 0 !important; display: flex; }
+.ol-scale-line { position: relative !important; left: auto !important; bottom: auto !important; margin: 0 !important; padding: 5px 9px !important; border: 1px solid var(--edge); border-radius: 9px; background: var(--bg) !important; box-shadow: var(--shadow); }
+.ol-scale-line-inner { border-color: var(--muted) !important; color: var(--muted) !important; background: transparent !important; font: 600 10px var(--font); }
+.bottom-attribution { padding: 5px 9px; border: 1px solid var(--edge); border-radius: 9px; background: var(--bg); color: var(--muted); font-size: 10px; }
+.bottom-attribution a { color: #a9bbd1; }
+.bottom-attribution ul { margin: 0; padding: 0; list-style: none; }
+
+/* Popup fitur */
+.ol-popup {
+    min-width: 220px; max-width: min(380px, calc(100vw - 32px));
+    padding: 16px 18px 14px;
+    border: 1px solid var(--edge); border-radius: 16px;
+    background: rgba(15, 21, 32, .95); color: var(--ink);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, .5);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.ol-popup:after { border-top-color: rgba(15, 21, 32, .95); }
+.ol-popup:before { border-top-color: var(--edge); }
+.ol-popup-closer { top: 9px; right: 10px; width: 24px; height: 24px; border-radius: 8px; color: var(--muted); font: 14px/24px var(--font); text-align: center; text-decoration: none; }
+.ol-popup-closer:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.ol-popup-closer:after { content: "\00d7"; }
+#popup-content { max-width: min(340px, calc(100vw - 70px)); max-height: 55vh; margin-top: 4px; overflow: auto; color: var(--ink); font-size: 12.5px; line-height: 1.5; }
+#popup-content td[colspan] { padding-bottom: 6px; font-size: 15px; font-weight: 700; }
+#popup-content table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#popup-content th, #popup-content td { min-width: 0; padding: 6px 4px; border-bottom: 1px solid var(--edge); color: var(--ink); text-align: left; vertical-align: top; }
+#popup-content th { width: 38%; color: var(--muted); font-weight: 600; }
+#popup-content tr:last-child th, #popup-content tr:last-child td { border-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .net-row, .net-switch, .net-switch::after, .net-swatch, .net-text, .ol-control button { transition: none; }
+}
+
+/* Layar kecil: panel jaringan pindah ke bawah sebagai deretan tombol */
+@media (max-width: 650px) {
+    #app-header { top: 8px; left: 8px; padding: 6px 14px 6px 6px; border-radius: 15px; gap: 10px; }
+    .brand-mark { width: 34px; height: 34px; flex-basis: 34px; }
+    .brand-copy h1 { font-size: 15px; }
+    .brand-copy p { font-size: 11px; }
+    #top-left-container { top: 66px !important; left: 8px !important; }
+    #network { top: auto; right: 8px; left: 8px; bottom: 36px; width: auto; display: flex; gap: 4px; padding: 6px; border-radius: 18px; }
+    #network h2 { display: none; }
+    .net-row { flex: 1; flex-direction: column; gap: 6px; padding: 8px 4px; text-align: center; }
+    .net-text { align-items: center; }
+    .net-text b { font-size: 12px; }
+    .net-text small { display: none; }
+    .net-switch { display: none; }
+    #bottom-left-container { left: 8px !important; bottom: 8px !important; }
+    #bottom-right-container { right: 8px !important; bottom: 8px !important; }
+}
