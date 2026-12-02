@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="theme-color" content="#0b1018">
+        <meta name="description" content="WebGIS jaringan transportasi publik Jakarta: LRT, MRT, dan KRL.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="./resources/ol.css">
+        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+        <link rel="stylesheet" href="./resources/qgis2web.css">
+        <link rel="stylesheet" href="./resources/custom-ui.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title>Jakarta Transit | WebGIS</title>
+    </head>
+    <body>
+        <header id="app-header">
+            <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+                <rect width="40" height="40" rx="12" fill="#121a27"/>
+                <path d="M8 13h13c4 0 5 4 9 4h2" fill="none" stroke="#ff5c6a" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M8 20h24" fill="none" stroke="#2ee6a6" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M8 27h13c4 0 5-4 9-4h2" fill="none" stroke="#5aa2ff" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+            <div class="brand-copy">
+                <h1>Jakarta Transit</h1>
+                <p>Peta jaringan KRL, MRT, dan LRT</p>
+            </div>
+        </header>
+        <nav id="network" aria-label="Pilih jaringan yang ditampilkan">
+            <h2>Jaringan</h2>
+            <button type="button" class="net-row" data-mode="krl" aria-pressed="true">
+                <span class="net-swatch"><i></i></span>
+                <span class="net-text"><b>KRL Commuter Line</b><small></small></span>
+                <span class="net-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="net-row" data-mode="mrt" aria-pressed="true">
+                <span class="net-swatch"><i></i></span>
+                <span class="net-text"><b>MRT Jakarta</b><small></small></span>
+                <span class="net-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="net-row" data-mode="lrt" aria-pressed="true">
+                <span class="net-swatch"><i></i></span>
+                <span class="net-text"><b>LRT</b><small></small></span>
+                <span class="net-switch" aria-hidden="true"></span>
+            </button>
+        </nav>
+        <div id="map">
+            <div id="popup" class="ol-popup">
+                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+                <div id="popup-content"></div>
+            </div>
+        </div>
+        <script src="resources/qgis2web_expressions.js"></script>
+        <script src="./resources/functions.js"></script>
+        <script src="./resources/ol.js"></script>
+        <script src="./resources/ol-layerswitcher.js"></script>
+        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+        <script src="resources/olms.js"></script>
+        <script src="layers/Adm_KotaKab_Jakarta_AR_1.js"></script><script src="layers/KRL_LINE_2.js"></script><script src="layers/MRT_LINE_3.js"></script><script src="layers/LRT_LINE_FIX_4.js"></script><script src="layers/KRL_STATION_5.js"></script><script src="layers/MRT_STATION_6.js"></script><script src="layers/LRT_STATION_FIXED_7.js"></script>
+        <script src="styles/transit-style.js"></script><script src="styles/Adm_KotaKab_Jakarta_AR_1_style.js"></script><script src="styles/KRL_LINE_2_style.js"></script><script src="styles/MRT_LINE_3_style.js"></script><script src="styles/LRT_LINE_FIX_4_style.js"></script><script src="styles/KRL_STATION_5_style.js"></script><script src="styles/MRT_STATION_6_style.js"></script><script src="styles/LRT_STATION_FIXED_7_style.js"></script>
+        <script src="./layers/layers.js" type="text/javascript"></script> 
+        <script src="./resources/Autolinker.min.js"></script>
+        <script src="./resources/qgis2web.js"></script>        
+    <script>
+        (function () {
+            var modes = {
+                krl: {layers: [lyr_KRL_LINE_2, lyr_KRL_STATION_5], stations: lyr_KRL_STATION_5, color: TRANSIT.krl.color},
+                mrt: {layers: [lyr_MRT_LINE_3, lyr_MRT_STATION_6], stations: lyr_MRT_STATION_6, color: TRANSIT.mrt.color},
+                lrt: {layers: [lyr_LRT_LINE_FIX_4, lyr_LRT_STATION_FIXED_7], stations: lyr_LRT_STATION_FIXED_7, color: TRANSIT.lrt.color}
+            };
+            document.querySelectorAll('#network .net-row').forEach(function (row) {
+                var m = modes[row.dataset.mode];
+                row.style.setProperty('--c', m.color);
+                var n = m.stations.getSource().getFeatures().length;
+                row.querySelector('small').textContent = n + ' stasiun';
+                row.addEventListener('click', function () {
+                    var on = row.getAttribute('aria-pressed') !== 'true';
+                    row.setAttribute('aria-pressed', on);
+                    m.layers.forEach(function (l) { l.setVisible(on); });
+                    if (!on) { container.style.display = 'none'; }
+                });
+            });
+        })();
+        </script>
+    </body>
+</html>
